@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>عمرو المحاسب | AMR Calculator</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f31;--screen:#e6eef2;--text:#f7f9ff;--muted:#9aa9bd;--key:#253248;--key2:#34445e;--accent:#25b7a5;--orange:#f29a52;--purple:#9b83f6;--line:#29364b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#24334d 0,#0b1220 55%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;padding:16px 12px 24px}
+.app{max-width:560px;margin:auto}.brand{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 16px}.brand h1{font-size:21px;margin:0;font-weight:800}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:1px;margin-top:3px}.badge{border:1px solid #3a4a63;border-radius:20px;padding:7px 11px;color:#cbd7e8;font-size:12px}
+.screen{background:linear-gradient(145deg,#e7f0f1,#cbdcdf);color:#172334;border-radius:24px;padding:14px 17px 18px;min-height:132px;box-shadow:inset 0 2px 8px #fff8,0 12px 28px #0004;margin-bottom:14px;display:flex;flex-direction:column;justify-content:space-between}
+.screen-top{display:flex;justify-content:space-between;color:#627180;font-size:12px}.expression{min-height:32px;text-align:left;direction:ltr;overflow-wrap:anywhere;font-size:19px;color:#526170}.result{font-size:clamp(32px,8vw,44px);font-weight:750;text-align:left;direction:ltr;overflow-wrap:anywhere}
+.toolbar{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+button{border:1px solid #ffffff0d;color:var(--text);background:linear-gradient(145deg,var(--key2),var(--key));border-radius:15px;min-height:52px;font-size:17px;font-weight:650;box-shadow:0 4px 10px #0003;touch-action:manipulation}
+button:active{transform:scale(.96);filter:brightness(1.2)}button.utility{background:#202c40;color:#dce7f7}button.op{background:linear-gradient(145deg,#087f91,#126176)}button.equal{background:linear-gradient(145deg,#20b98e,#078b70);font-size:24px}button.clear{background:linear-gradient(145deg,#f5a05b,#d87538)}button.shift{background:linear-gradient(145deg,#a78bfa,#7758d6)}button.active{outline:2px solid var(--accent);background:#17695f}
+button.wide{grid-column:span 2}.section{color:#aebbd0;font-size:12px;margin:13px 3px 7px}.bottom{display:flex;gap:9px;margin-top:12px}.bottom button{flex:1;font-size:14px;min-height:44px}.history{margin-top:14px;background:#111b2b;border:1px solid var(--line);border-radius:17px;padding:12px;display:none}.history h3{margin:0 0 8px;font-size:15px}.history-item{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;border-top:1px solid var(--line);font-size:13px}.history-item span:first-child{direction:ltr;text-align:left;color:#b8c6d8}.history-item span:last-child{color:#5ee0bf;direction:ltr}.hint{text-align:center;color:#8190a5;font-size:11px;margin-top:14px}
+@media(min-width:480px){button{min-height:58px;font-size:18px}.screen{min-height:155px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="brand"><div><h1>عمرو المحاسب</h1><small>AMR SCIENTIFIC CALCULATOR</small></div><span class="badge">آلة علمية</span></header>
+<section class="screen" aria-live="polite">
+ <div class="screen-top"><span id="modeLabel">DEG</span><span>AMR • 01</span></div>
+ <div class="expression" id="expression"> </div><div class="result" id="display">0</div>
+</section>
+<div class="toolbar">
+ <button class="utility" id="historyBtn">السجل</button><button class="shift" id="shiftBtn">SHIFT</button><button class="utility" id="angleBtn">DEG</button><button class="utility" id="copyBtn">نسخ</button><button class="clear" id="clearBtn">AC</button>
+</div>
+<div class="section">الدوال العلمية</div>
+<section class="keys" id="scientific">
+ <button data-insert="(">(</button><button data-insert=")">)</button><button data-insert="sqrt(">√</button><button data-insert="^2">x²</button><button data-insert="^">xʸ</button>
+ <button data-fn="sin">sin</button><button data-fn="cos">cos</button><button data-fn="tan">tan</button><button data-fn="log">log</button><button data-fn="ln">ln</button>
+ <button data-insert="pi">π</button><button data-insert="e">e</button><button data-insert="%">%</button><button data-insert="!">n!</button><button data-insert="Ans">Ans</button>
+</section>
+<div class="section">الأرقام والعمليات</div>
+<section class="keys" id="basic">
+ <button data-insert="7">7</button><button data-insert="8">8</button><button data-insert="9">9</button><button class="op" data-insert="/">÷</button><button class="utility" data-action="del">DEL</button>
+ <button data-insert="4">4</button><button data-insert="5">5</button><button data-insert="6">6</button><button class="op" data-insert="*">×</button><button class="utility" data-insert="(">(</button>
+ <button data-insert="1">1</button><button data-insert="2">2</button><button data-insert="3">3</button><button class="op" data-insert="-">−</button><button class="utility" data-insert=")">)</button>
+ <button data-insert="0">0</button><button data-insert=".">.</button><button class="op" data-insert="+">+</button><button class="equal wide" data-action="calculate">=</button>
+</section>
+<div class="bottom"><button class="utility" id="historyClear">مسح السجل</button><button class="utility" id="resetBtn">إعادة ضبط</button></div>
+<section class="history" id="history"><h3>آخر العمليات</h3><div id="historyList"></div></section>
+<p class="hint">تعمل دون اتصال بالإنترنت بعد حفظ الملف على هاتفك.</p>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let expr="",lastAnswer=0,deg=true,shift=false,history=[];
+const display=$("display"), expression=$("expression");
+function show(){expression.textContent=expr||" ";display.textContent=expr?display.textContent:"0";$("modeLabel").textContent=deg?"DEG":"RAD";$("angleBtn").textContent=deg?"DEG":"RAD";}
+function insert(s){if(s==="Ans")s=String(lastAnswer);expr+=s;expression.textContent=expr;display.textContent=expr;}
+function factorial(n){if(!Number.isInteger(n)||n<0||n>170)throw Error("factorial");let r=1;for(let i=2;i<=n;i++)r*=i;return r;}
+function tokenize(s){
+ s=s.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/\s/g,"");
+ let out=[],i=0;
+ while(i<s.length){
+  let c=s[i];
+  if(/[0-9.]/.test(c)){let start=i;while(i<s.length&&/[0-9.]/.test(s[i]))i++;let v=s.slice(start,i);if((v.match(/\./g)||[]).length>1)throw Error("number");out.push({t:"num",v:Number(v)});continue;}
+  if(/[a-zA-Z]/.test(c)){let start=i;while(i<s.length&&/[a-zA-Z]/.test(s[i]))i++;let w=s.slice(start,i);if(w==="pi")out.push({t:"num",v:Math.PI});else if(w==="e")out.push({t:"num",v:Math.E});else if(["sin","cos","tan","sqrt","log","ln"].includes(w))out.push({t:"fn",v:w});else throw Error("word");continue;}
+  if("+-*/^()%!".includes(c)){out.push({t:"op",v:c});i++;continue;}throw Error("char");
+ }
+ // implicit multiplication: 2pi, 2(3), )(, etc.
+ let fixed=[];for(let j=0;j<out.length;j++){let a=out[j],b=out[j+1];fixed.push(a);if(b&&((a.t==="num"||a.v===")"||a.v==="!")&&(b.t==="num"||b.t==="fn"||b.v==="(")))fixed.push({t:"op",v:"*"});}
+ return fixed;
+}
+function evaluate(source){
+ let ts=tokenize(source),p=0;
+ function primary(){
+  let t=ts[p++];if(!t)throw Error("incomplete");
+  if(t.t==="num")return t.v;
+  if(t.t==="fn"){let x=primary();if(t.v==="sqrt"){if(x<0)throw Error("sqrt");return Math.sqrt(x)}if(t.v==="log"){if(x<=0)throw Error("log");return Math.log10(x)}if(t.v==="ln"){if(x<=0)throw Error("ln");return Math.log(x)}let a=deg?x*Math.PI/180:x;return t.v==="sin"?Math.sin(a):t.v==="cos"?Math.cos(a):Math.tan(a);}
+  if(t.v==="+"||t.v==="-"){let x=primary();return t.v==="-"?-x:x;}
+  if(t.v==="("){let x=add();if(!ts[p]||ts[p++].v!==")")throw Error("paren");return x;}
+  throw Error("value");
+ }
+ function postfix(){let x=primary();while(ts[p]&&(ts[p].v==="!"||ts[p].v==="%")){let op=ts[p++].v;x=op==="!"?factorial(x):x/100;}return x;}
+ function power(){let x=postfix();if(ts[p]&&ts[p].v==="^"){p++;x=Math.pow(x,power());}return x;}
+ function mul(){let x=power();while(ts[p]&&["*","/"].includes(ts[p].v)){let op=ts[p++].v,y=power();x=op==="*"?x*y:x/y;}return x;}
+ function add(){let x=mul();while(ts[p]&&["+","-"].includes(ts[p].v)){let op=ts[p++].v,y=mul();x=op==="+"?x+y:x-y;}return x;}
+ let value=add();if(p!==ts.length||!Number.isFinite(value))throw Error("invalid");return value;
+}
+function calculate(){if(!expr)return;try{let result=evaluate(expr);if(!Number.isFinite(result))throw Error();lastAnswer=result;let pretty=Number(result.toPrecision(12)).toString();display.textContent=pretty;history.unshift({e:expr,r:pretty});history=history.slice(0,30);renderHistory();expr=pretty;expression.textContent="= "+history[0].e;}catch(e){display.textContent="خطأ في العملية";}}
+function renderHistory(){$("historyList").innerHTML="";history.forEach(item=>{let row=document.createElement("div");row.className="history-item";let a=document.createElement("span"),b=document.createElement("span");a.textContent=item.e;b.textContent="= "+item.r;row.append(a,b);row.addEventListener("click",()=>{expr=item.r;display.textContent=item.r;expression.textContent=item.e;});$("historyList").append(row);});}
+document.querySelectorAll("[data-insert]").forEach(b=>b.addEventListener("click",()=>insert(b.dataset.insert)));
+document.querySelectorAll("[data-fn]").forEach(b=>b.addEventListener("click",()=>insert(b.dataset.fn+"(")));
+document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.action==="del"){expr=expr.slice(0,-1);expression.textContent=expr;display.textContent=expr||"0";}else calculate();}));
+$("clearBtn").onclick=()=>{expr="";expression.textContent=" ";display.textContent="0";};
+$("angleBtn").onclick=()=>{deg=!deg;show();};
+$("shiftBtn").onclick=()=>{shift=!shift;$("shiftBtn").classList.toggle("active",shift);document.querySelectorAll("[data-fn]").forEach(b=>{let f=b.dataset.fn;if(shift){b.textContent=f+"⁻¹";b.onclick=()=>{let v=prompt("أدخل القيمة لحساب الدالة العكسية:");if(v===null)return;let n=Number(v),a=deg?Math.PI/180:1;let r=f==="sin"?Math.asin(n):f==="cos"?Math.acos(n):Math.atan(n);let ans=deg?r/a:r;expr=String(ans);display.textContent=expr;expression.textContent="inverse "+f+"("+v+")";};}else{b.textContent=f;b.onclick=()=>insert(f+"(");}});};
+$("historyBtn").onclick=()=>{$("history").style.display=$("history").style.display==="block"?"none":"block";};
+$("historyClear").onclick=()=>{history=[];renderHistory();};
+$("resetBtn").onclick=()=>{$("clearBtn").click();lastAnswer=0;deg=true;show();};
+$("copyBtn").onclick=()=>{let v=display.textContent;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(v).then(()=>{$("copyBtn").textContent="تم النسخ";setTimeout(()=>$("copyBtn").textContent="نسخ",1000);}).catch(()=>{});};
+document.addEventListener("keydown",e=>{if(/^[0-9.]$/.test(e.key))insert(e.key);else if(["+","-","*","/","(",")","%","^"].includes(e.key))insert(e.key);else if(e.key==="Enter")calculate();else if(e.key==="Backspace"){expr=expr.slice(0,-1);expression.textContent=expr;display.textContent=expr||"0";}else if(e.key==="Escape")$("clearBtn").click();});
+show();
+})();
+</script>
+</body></html>
